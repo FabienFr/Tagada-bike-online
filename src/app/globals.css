@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-pink: #fe4463;
+  --color-yellow: #fcee58;
+  --color-blue: #78cecd;
+  --color-ink: #1f2937;
+  --color-mist: #f1f2f5;
+
+  --font-sans: 'gopher', 'Gopher', ui-sans-serif, system-ui, sans-serif;
+
+  --text-title: clamp(2.125rem, 5.2vw, 4.75rem);
+  --text-title--line-height: 1.04;
+  --text-title--letter-spacing: -0.02em;
+  --text-display: clamp(2.125rem, 5.1vw, 6.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-lead: clamp(1.125rem, 1.5vw, 1.5rem);
+  --text-lead--line-height: 1.45;
+
+  --ease-gallop: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-star-open: star-open 950ms cubic-bezier(0.5, 0, 0.6, 1) both;
+  --animate-star-close: star-open 750ms cubic-bezier(0.5, 0, 0.6, 1) reverse both;
+  --animate-dot-open: dot-open 800ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  --animate-rise: rise 900ms var(--ease-gallop) both;
+  --animate-hop: hop 1.8s ease-in-out infinite;
+  --animate-lift: lift 500ms linear 2.5s both;
+
+  /* L'étoile de la casaque : grandit depuis le centre jusqu'à couvrir le cadre. */
+  @keyframes star-open {
+    from { clip-path: polygon(50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%); }
+    to { clip-path: polygon(50.0% -190.0%, 103.9% -24.2%, 278.3% -24.2%, 137.2% 78.3%, 191.1% 244.2%, 50.0% 141.7%, -91.1% 244.2%, -37.2% 78.3%, -178.3% -24.2%, -3.9% -24.2%); }
+  }
+  @keyframes dot-open {
+    from { clip-path: circle(0% at 50% 50%); }
+    to { clip-path: circle(75% at 50% 50%); }
+  }
+  @keyframes rise {
+    from { transform: translateY(110%); }
+    to { transform: none; }
+  }
+  /* Ta-ga-da : trois appuis rapprochés, puis un temps de suspension. */
+  @keyframes hop {
+    0%, 30%, 100% { transform: none; }
+    14% { transform: translateY(-32%); }
+  }
+  @keyframes lift {
+    to { opacity: 0; visibility: hidden; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    @apply bg-yellow text-ink;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
