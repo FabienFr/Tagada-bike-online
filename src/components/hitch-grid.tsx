@@ -1,6 +1,7 @@
 'use client'
 
 import { type ReactNode, useRef } from 'react'
+import { WhatsAppIcon } from '@/components/whatsapp'
 import { contact } from '@/lib/content'
 import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap'
 
@@ -37,8 +38,9 @@ const TILES: Tile[] = [
     content: (
       <>
         <span className={SMALL}>Nous étudions toutes vos envies</span>
-        <a href={contact.mailto} className="mt-2 bg-yellow px-5 py-3 text-base font-bold text-ink transition-colors hover:bg-white">
-          Contact
+        <a href={contact.whatsapp.href} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 bg-yellow px-4 py-3 text-base font-bold text-ink transition-colors hover:bg-white">
+          <WhatsAppIcon className="size-5" />
+          WhatsApp
         </a>
       </>
     ),

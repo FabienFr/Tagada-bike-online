@@ -11,6 +11,7 @@ import { HitchGrid } from '@/components/hitch-grid'
 import { JuicyWheel } from '@/components/juicy-wheel'
 import { Bridge, MotifField } from '@/components/motif-field'
 import { Road } from '@/components/road'
+import { WhatsAppFloat, WhatsAppIcon } from '@/components/whatsapp'
 import { audiences, contact, type Mount, stable, stallions, strengths } from '@/lib/content'
 import { color } from '@/lib/palette'
 
@@ -144,10 +145,13 @@ const Imagination = () => (
         Notre studio de fabrication est à votre écoute pour donner vie à vos idées et se tient prêt à agrandir l’écurie selon vos besoins.
       </p>
       <a
-        href={contact.mailto}
-        className="mt-10 inline-block rounded-full bg-yellow px-10 py-4 text-lg font-bold transition-[background-color,scale] duration-200 hover:bg-white active:scale-96"
+        href={contact.whatsapp.href}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-10 inline-flex items-center gap-3 rounded-full bg-yellow px-10 py-4 text-lg font-bold transition-[background-color,scale] duration-200 hover:bg-white active:scale-96"
       >
-        Contact
+        <WhatsAppIcon className="size-6" />
+        Parlons-en sur WhatsApp
       </a>
     </div>
   </section>
@@ -176,31 +180,33 @@ const Adventure = () => (
 )
 
 const Footer = () => (
-  <footer id="contact" className="relative overflow-hidden bg-pink pt-12 pb-14 md:pt-16">
+  <footer className="relative overflow-hidden bg-pink pt-12 pb-14 md:pt-16">
     <MotifField shape="diamond" layout="sides" color={color.pinkDeep} />
     <h2 className="relative px-5 text-center text-title font-bold text-white uppercase">Éco-triporteurs à toute allure</h2>
     <div className="mt-14"><Road /></div>
 
     <div className="relative mx-auto max-w-6xl px-5 pt-24 text-center md:pt-32">
+      <div id="contact" className="scroll-mt-32">
       <h2 className="text-title font-bold text-white uppercase">Pas de formulaire à remplir</h2>
       <p className="mt-4 text-lead">
         Vous avez déjà bien assez à faire, à nous de cravacher. <br className="max-sm:hidden" />On vous répondra au galop&nbsp;!
       </p>
-      <ul className="mt-12 grid gap-4 md:grid-cols-2">
-        {contact.people.map(({ name, phone, href }) => (
-          <li key={name}>
-            <a href={href} className="block bg-white px-4 py-8 transition-colors hover:bg-yellow">
-              <span className="block text-lg">{name}</span>
-              <span className="mt-1 block text-[clamp(1.5rem,3vw,2.5rem)] font-bold tracking-tight whitespace-nowrap tabular-nums">{phone}</span>
-            </a>
-          </li>
-        ))}
-        <li className="md:col-span-2">
-          <a href={contact.mailto} className="block bg-yellow px-4 py-8 text-[clamp(1.25rem,4vw,3rem)] font-bold tracking-tight transition-colors hover:bg-white">
-            {contact.email}
-          </a>
-        </li>
-      </ul>
+      <a
+        href={contact.whatsapp.href}
+        target="_blank"
+        rel="noreferrer"
+        className="group mt-12 flex flex-col items-center gap-6 bg-yellow px-6 py-10 transition-colors duration-300 hover:bg-white md:flex-row md:justify-center md:gap-12 md:px-12 md:py-12 md:text-left"
+      >
+        <span className="relative grid size-24 shrink-0 place-items-center rounded-full bg-whatsapp md:size-32">
+          <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-30 [animation-duration:2.4s] motion-reduce:hidden" />
+          <WhatsAppIcon className="relative size-12 md:size-16" />
+        </span>
+        <span>
+          <span className="block text-[clamp(2.75rem,7.5vw,6.5rem)] leading-none font-bold tracking-tight">WhatsApp</span>
+          <span className="mt-3 block text-lead tabular-nums">Écrivez-nous au {contact.whatsapp.number}</span>
+        </span>
+      </a>
+      </div>
 
       <div className="mt-20 grid gap-12 md:grid-cols-2 md:text-left">
         <div>
@@ -249,6 +255,7 @@ const Home = () => (
       <Bridge shape="diamond" from={color.mist} to={color.pink} />
     </main>
     <Footer />
+    <WhatsAppFloat />
   </>
 )
 

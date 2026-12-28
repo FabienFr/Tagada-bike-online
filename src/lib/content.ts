@@ -52,13 +52,13 @@ export type Mount = {
   photos: StaticImageData[]
 }
 
+const WHATSAPP_MESSAGE = 'Bonjour Tagada Bike, j’ai un projet de triporteur à vous présenter.'
+
 export const contact = {
-  email: 'tagadabike@juicycreation.fr',
-  mailto: `mailto:tagadabike@juicycreation.fr?subject=${encodeURIComponent('Tagada Bike - Demande de renseignements')}`,
-  people: [
-    { name: 'Brice', phone: '+33 6 88 98 16 89', href: 'tel:+33688981689' },
-    { name: 'David', phone: '+33 6 73 71 17 44', href: 'tel:+33673711744' },
-  ],
+  whatsapp: {
+    number: '+33 6 88 98 16 89',
+    href: `https://wa.me/33688981689?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
+  },
   instagram: 'https://www.instagram.com/tagadabike/?hl=fr',
   linkedin: 'https://www.linkedin.com/showcase/tagada-bike/',
 } as const
