@@ -7,7 +7,7 @@ const description =
   'TAGADA BIKE conçoit et personnalise des triporteurs pour vos événements : activations de marque, street marketing, food show, collectivités… en location.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.tagadabike.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://tagadabike.juicycreation.fr'),
   title,
   description,
   openGraph: { title, description, type: 'website', locale: 'fr_FR', siteName: 'Tagada Bike' },

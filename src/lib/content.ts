@@ -34,8 +34,8 @@ export type Mount = {
 }
 
 export const contact = {
-  email: 'contact@tagadabike.com',
-  mailto: `mailto:contact@tagadabike.com?subject=${encodeURIComponent('Tagada Bike - Demande de renseignements')}`,
+  email: 'tagadabike@juicycreation.fr',
+  mailto: `mailto:tagadabike@juicycreation.fr?subject=${encodeURIComponent('Tagada Bike - Demande de renseignements')}`,
   people: [
     { name: 'Brice', phone: '+33 6 88 98 16 89', href: 'tel:+33688981689' },
     { name: 'David', phone: '+33 6 73 71 17 44', href: 'tel:+33673711744' },
