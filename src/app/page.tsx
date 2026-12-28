@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { Fragment, type ReactNode } from 'react'
 import instagramIcon from '@/assets/instagram_icon.svg'
 import juicyLogo from '@/assets/Juicy_Logo_Or.png'
 import linkedinIcon from '@/assets/linkedin-icon.svg'
@@ -8,14 +9,11 @@ import { Gallop } from '@/components/gallop'
 import { HeroVideo } from '@/components/hero-video'
 import { HitchGrid } from '@/components/hitch-grid'
 import { JuicyWheel } from '@/components/juicy-wheel'
-import { MotifField } from '@/components/motif-field'
+import { Bridge, MotifField } from '@/components/motif-field'
 import { Road } from '@/components/road'
-import { audiences, contact, stable, stallions, strengths } from '@/lib/content'
+import { audiences, contact, type Mount, stable, stallions, strengths } from '@/lib/content'
+import { color } from '@/lib/palette'
 
-const PINK = '#fe4463'
-const YELLOW = '#fcee58'
-const BLUE = '#78cecd'
-const WHITE = '#ffffff'
 
 const navLink = 'py-3 font-bold uppercase transition-colors hover:text-pink'
 
@@ -41,7 +39,7 @@ const Hero = () => (
   <section id="accueil" className="relative isolate flex h-[calc(100svh-5rem)] min-h-120 scroll-mt-20 items-end justify-center overflow-hidden bg-ink">
     <HeroVideo />
     <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-ink/85 to-transparent" />
-    <MotifField shape="diamond" layout="sides" color={PINK} curtain className="mix-blend-multiply" />
+    <MotifField shape="diamond" layout="sides" color={color.pink} curtain className="mix-blend-multiply" />
     <h1 className="relative z-10 px-5 pb-24 text-center text-display font-bold text-white uppercase md:pb-16">
       <span className="block overflow-hidden pt-[0.12em]">
         <span className="block animate-rise [animation-delay:1.1s]">Montures de caractère</span>
@@ -53,37 +51,56 @@ const Hero = () => (
   </section>
 )
 
-const SectionTitle = ({ title, lead }: { title: string; lead: string }) => (
-  <div className="relative mx-auto max-w-4xl px-5 text-center">
-    <h2 className="text-title font-bold text-pink uppercase">{title}</h2>
-    <p className="mt-4 text-lead">{lead}</p>
-  </div>
-)
+type MountPanelProps = { mount: Mount; flipped?: boolean; children?: ReactNode }
 
-const Stable = () => (
-  <section id="ecurie" className="relative overflow-hidden bg-mist py-24 md:py-36">
-    <MotifField shape="star" layout="sides" color={WHITE} />
-    <SectionTitle title="L’écurie" lead="Dans les starting-blocks pour rencontrer votre audience" />
-    <div className="relative mx-auto mt-16 flex max-w-7xl flex-col gap-24 px-5 md:mt-20 md:gap-32 lg:px-16">
-      {stable.map((mount) => (
-        <article key={mount.name} className="group grid items-center gap-8 lg:grid-cols-12">
-          <div className="text-center lg:col-span-5 lg:px-6 lg:group-even:order-2">
-            <h3>
-              <Image src={mount.logo} alt={mount.name} className="mx-auto h-16 w-auto md:h-20" />
-            </h3>
-            <p className="mx-auto mt-8 max-w-md text-lead">{mount.description}</p>
-          </div>
-          <div className="lg:col-span-7">
-            <Gallery mount={mount} reveal="star" />
-          </div>
-        </article>
-      ))}
+/** Une monture, sur toute la largeur, aux couleurs de sa casaque. */
+const MountPanel = ({ mount, flipped = false, children }: MountPanelProps) => {
+  const { background, light, motif, shape, beat } = mount.silk
+  return (
+    <div className={`relative overflow-hidden py-16 md:py-24 ${light ? 'text-white' : ''}`} style={{ backgroundColor: background }}>
+      <MotifField shape={shape} layout="sides" color={motif} beat={beat} />
+      {children}
+      <article className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 lg:grid-cols-12 lg:px-24">
+        <div className={`px-4 text-center lg:col-span-5 ${flipped ? 'lg:order-2' : ''}`}>
+          <h3>
+            <Image src={mount.logo} alt={mount.name} className={`mx-auto h-16 w-auto md:h-20 ${mount.silk.invertLogo ? 'invert' : ''}`} />
+          </h3>
+          {mount.tagline && <p className="mx-auto mt-8 max-w-xs text-xl leading-snug font-bold text-balance">{mount.tagline}</p>}
+          <p className={`mx-auto max-w-md text-lead ${mount.tagline ? 'mt-3' : 'mt-8'}`}>{mount.description}</p>
+        </div>
+        <div className="lg:col-span-7">
+          <Gallery mount={mount} />
+        </div>
+      </article>
     </div>
+  )
+}
+
+type StallsProps = { id: string; title: string; lead: string; mounts: Mount[] }
+
+const Stalls = ({ id, title, lead, mounts }: StallsProps) => (
+  <section id={id}>
+    {mounts.map((mount, i) => {
+      const next = mounts[i + 1]
+      return (
+        <Fragment key={mount.name}>
+          <MountPanel mount={mount} flipped={i % 2 === 1}>
+            {i === 0 && (
+              <div className="relative mx-auto mb-16 max-w-4xl px-5 pt-8 text-center md:mb-20">
+                <h2 className="text-title font-bold uppercase">{title}</h2>
+                <p className="mt-4 text-lead">{lead}</p>
+              </div>
+            )}
+          </MountPanel>
+          {next && <Bridge shape={next.silk.shape === 'dot' ? 'dot' : 'diamond'} from={mount.silk.background} to={next.silk.background} />}
+        </Fragment>
+      )
+    })}
   </section>
 )
 
 const Rental = () => (
-  <section className="px-5 py-24 text-center md:py-36">
+  <section className="px-5 py-12 text-center md:py-16">
     <Gallop className="mx-auto h-20 md:h-28" />
     <p className="mx-auto mt-10 max-w-5xl text-[clamp(1.5rem,3.4vw,3rem)] leading-tight font-bold tracking-tight text-balance text-pink">
       Tous nos triporteurs sont disponibles à la location pour la durée de vos campagnes de communication, de 1&nbsp;jour à plusieurs mois.
@@ -92,8 +109,7 @@ const Rental = () => (
 )
 
 const Strengths = () => (
-  <section className="relative overflow-hidden bg-yellow py-48 md:py-60">
-    <MotifField shape="dot" layout="ends" color={BLUE} />
+  <section className="bg-yellow pt-16 pb-12 md:pt-24">
     <div className="relative mx-auto max-w-7xl px-5 lg:px-16">
       <h2 className="mx-auto max-w-5xl text-center text-title font-bold uppercase">Le tiercé gagnant de vos événements</h2>
       <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-3 md:gap-10">
@@ -112,33 +128,14 @@ const Strengths = () => (
 
 const Hitches = () => (
   <section id="attelages" className="bg-white">
-    <h2 className="bg-blue px-5 py-12 text-center text-title font-bold uppercase md:py-16">Nos attelages</h2>
+    <h2 className="bg-blue px-5 py-12 text-center text-title font-bold uppercase md:pt-12 md:pb-20">Nos attelages</h2>
     <HitchGrid />
   </section>
 )
 
-const Stallions = () => (
-  <section id="etalons" className="relative overflow-hidden bg-mist py-24 md:py-36">
-    <MotifField shape="dot" layout="sides" color={WHITE} />
-    <SectionTitle title="Nos étalons" lead="Des montures d’exception pour sortir le grand jeu" />
-    <div className="relative mx-auto mt-16 grid max-w-7xl gap-20 px-5 md:mt-20 md:grid-cols-2 md:gap-10 lg:px-16">
-      {stallions.map((mount) => (
-        <article key={mount.name} className="text-center md:even:mt-32">
-          <Gallery mount={mount} reveal="dot" />
-          <h3 className="mt-10">
-            <Image src={mount.logo} alt={mount.name} className="mx-auto h-16 w-auto md:h-20" />
-          </h3>
-          <p className="mx-auto mt-6 max-w-xs text-xl leading-snug font-bold text-balance">{mount.tagline}</p>
-          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed">{mount.description}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-)
-
 const Imagination = () => (
-  <section className="relative overflow-hidden bg-blue px-5 py-40 text-center md:py-56">
-    <MotifField shape="diamond" layout="corners" color={YELLOW} />
+  <section className="relative overflow-hidden bg-blue px-5 pt-28 pb-24 text-center md:pt-40 md:pb-32">
+    <MotifField shape="diamond" layout="corners" color={color.yellow} />
     <div className="relative mx-auto max-w-4xl">
       <h2 className="text-title font-bold">
         Votre imagination est sans limite&nbsp;? <br />Notre créativité aussi&nbsp;!
@@ -157,8 +154,8 @@ const Imagination = () => (
 )
 
 const Adventure = () => (
-  <section className="relative overflow-hidden bg-mist py-24 md:py-36">
-    <MotifField shape="star" layout="corners" color={WHITE} />
+  <section className="relative overflow-hidden bg-mist pt-16 pb-12 md:pt-24">
+    <MotifField shape="star" layout="corners" color={color.white} />
     <div className="relative mx-auto max-w-7xl px-5 lg:px-16">
       <a href="https://juicycreation.fr/" target="_blank" rel="noreferrer" className="mx-auto block w-fit">
         <Image src={juicyLogo} alt="Juicy Creation" sizes="360px" className="h-20 w-auto md:h-24" />
@@ -179,8 +176,8 @@ const Adventure = () => (
 )
 
 const Footer = () => (
-  <footer id="contact" className="relative overflow-hidden bg-pink pt-24 pb-14 md:pt-32">
-    <MotifField shape="diamond" layout="sides" color="#ee3353" />
+  <footer id="contact" className="relative overflow-hidden bg-pink pt-12 pb-14 md:pt-16">
+    <MotifField shape="diamond" layout="sides" color={color.pinkDeep} />
     <h2 className="relative px-5 text-center text-title font-bold text-white uppercase">Éco-triporteurs à toute allure</h2>
     <div className="mt-14"><Road /></div>
 
@@ -237,13 +234,19 @@ const Home = () => (
     <Header />
     <main>
       <Hero />
-      <Stable />
+      <Stalls id="ecurie" title="L’écurie" lead="Dans les starting-blocks pour rencontrer votre audience" mounts={stable} />
+      <Bridge shape="diamond" from={color.anthracite} to={color.white} />
       <Rental />
+      <Bridge shape="dot" from={color.white} to={color.yellow} />
       <Strengths />
+      <Bridge shape="dot" from={color.yellow} to={color.blue} />
       <Hitches />
-      <Stallions />
+      <Stalls id="etalons" title="Nos étalons" lead="Des montures d’exception pour sortir le grand jeu" mounts={stallions} />
+      <Bridge shape="diamond" from={color.broom} to={color.blue} />
       <Imagination />
+      <Bridge shape="dot" from={color.blue} to={color.mist} />
       <Adventure />
+      <Bridge shape="diamond" from={color.mist} to={color.pink} />
     </main>
     <Footer />
   </>

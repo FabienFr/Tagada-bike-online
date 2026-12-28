@@ -22,6 +22,9 @@
 
   --animate-star-open: star-open 950ms cubic-bezier(0.5, 0, 0.6, 1) both;
   --animate-star-close: star-open 750ms cubic-bezier(0.5, 0, 0.6, 1) reverse both;
+  --animate-diamond-open: diamond-open 850ms cubic-bezier(0.5, 0, 0.5, 1) both;
+  --animate-diamond-close: diamond-open 700ms cubic-bezier(0.5, 0, 0.5, 1) reverse both;
+  --animate-dot-close: dot-open 700ms cubic-bezier(0.5, 0, 0.5, 1) reverse both;
   --animate-dot-open: dot-open 800ms cubic-bezier(0.5, 0, 0.3, 1) both;
   --animate-rise: rise 900ms var(--ease-gallop) both;
   --animate-hop: hop 1.8s ease-in-out infinite;
@@ -31,6 +34,10 @@
   @keyframes star-open {
     from { clip-path: polygon(50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%, 50.0% 50.0%); }
     to { clip-path: polygon(50.0% -190.0%, 103.9% -24.2%, 278.3% -24.2%, 137.2% 78.3%, 191.1% 244.2%, 50.0% 141.7%, -91.1% 244.2%, -37.2% 78.3%, -178.3% -24.2%, -3.9% -24.2%); }
+  }
+  @keyframes diamond-open {
+    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+    to { clip-path: polygon(50% -75%, 145% 50%, 50% 175%, -45% 50%); }
   }
   @keyframes dot-open {
     from { clip-path: circle(0% at 50% 50%); }

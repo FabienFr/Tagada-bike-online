@@ -1,4 +1,6 @@
 import type { StaticImageData } from 'next/image'
+import type { MotifShape } from '@/lib/motif'
+import { color } from '@/lib/palette'
 import luckyLogo from '@/assets/Lucky-transparent.png'
 import rubyLogo from '@/assets/Ruby.svg'
 import tornadoLogo from '@/assets/Tornado.svg'
@@ -23,13 +25,30 @@ import ringo1 from '@/assets/Ringo/Eco_triporteur_ringo_1.png'
 import ringo2 from '@/assets/Ringo/Eco_triporteur_ringo_2.jpg'
 import ringo3 from '@/assets/Ringo/Eco_triporteur_ringo_3.jpg'
 
+/** La casaque : les couleurs et le motif propres à chaque monture. */
+export type Silk = {
+  background: string
+  motif: string
+  shape: MotifShape
+  /** Grande forme posée derrière le triporteur détouré. */
+  emblem?: string
+  light?: boolean
+  /** Logo dessiné pour un fond clair, à inverser. */
+  invertLogo?: boolean
+  beat?: boolean
+}
+
+/** Emplacement d'une enseigne sur le rendu, en % (centre, largeur du logo, inclinaison). */
+export type Sign = { x: number; y: number; width: number; tilt: number; white?: boolean }
+
 export type Mount = {
   name: string
   logo: StaticImageData
   description: string
   tagline?: string
   /** Rendu détouré, qui entre en roulant dans la page. */
-  trike?: StaticImageData
+  trike?: { src: StaticImageData; signs: Sign[] }
+  silk: Silk
   photos: StaticImageData[]
 }
 
@@ -50,7 +69,14 @@ export const stable: Mount[] = [
     logo: luckyLogo,
     description:
       'Tendre et malicieux, avec sa robe acidulée et son allure printanière, Lucky saura user de son charme pour toutes vos opérations séduction.',
-    trike: luckyTrike,
+    trike: {
+      src: luckyTrike,
+      signs: [
+        { x: 40.6, y: 15.4, width: 11.5, tilt: 1.5 },
+        { x: 73.1, y: 20.1, width: 7.4, tilt: 1 },
+      ],
+    },
+    silk: { background: color.yellow, motif: color.pink, shape: 'star', emblem: color.pink },
     photos: [lucky1, lucky2, lucky3],
   },
   {
@@ -58,7 +84,14 @@ export const stable: Mount[] = [
     logo: rubyLogo,
     description:
       'Précieux et élégant. Avec ses effets marbrés et supports cuivrés, le charme de Ruby ne passe pas inaperçu lorsqu’il s’agit d’épater la galerie.',
-    trike: rubyTrike,
+    trike: {
+      src: rubyTrike,
+      signs: [
+        { x: 48.7, y: 16.7, width: 7.2, tilt: 1 },
+        { x: 73.1, y: 20.2, width: 7, tilt: 0 },
+      ],
+    },
+    silk: { background: color.cream, motif: color.copper, shape: 'diamond', emblem: color.copper },
     photos: [ruby3, ruby1, ruby2],
   },
   {
@@ -66,7 +99,14 @@ export const stable: Mount[] = [
     logo: tornadoLogo,
     description:
       'Intrépide et élancé, des lignes droites, un design épuré sur une robe monochrome. Derrière son apparente sobriété se cache un atout de choix pour se distinguer.',
-    trike: tornadoTrike,
+    trike: {
+      src: tornadoTrike,
+      signs: [
+        { x: 40.5, y: 13.2, width: 7.4, tilt: 1.4, white: true },
+        { x: 73.2, y: 21.8, width: 7.4, tilt: 1 },
+      ],
+    },
+    silk: { background: color.anthracite, motif: color.slate, shape: 'star', emblem: color.white, light: true, invertLogo: true },
     photos: [tornado2, tornado1, tornado3],
   },
 ]
@@ -78,6 +118,7 @@ export const stallions: Mount[] = [
     tagline: 'Set DJ pour animations de qualité',
     description:
       'Lumières et sound-system intégrés, avec Rocket c’est toute la cavalerie qui débarque en fanfare.',
+    silk: { background: color.night, motif: color.blue, shape: 'dot', light: true, beat: true },
     photos: [rocket3, rocket1, rocket2],
   },
   {
@@ -86,6 +127,7 @@ export const stallions: Mount[] = [
     tagline: 'Set environnement pour animations responsables',
     description:
       'Ami des festivals ou des opérations de street cleaning, Ringo est le compagnon de ceux qui s’engagent.',
+    silk: { background: color.broom, motif: color.yellow, shape: 'dot', light: true },
     photos: [ringo2, ringo3, ringo1],
   },
 ]
