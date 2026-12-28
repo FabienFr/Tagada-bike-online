@@ -1,0 +1,15 @@
+export const color = {
+  pink: '#fe4463',
+  pinkDeep: '#ee3353',
+  yellow: '#fcee58',
+  blue: '#78cecd',
+  white: '#ffffff',
+  mist: '#f1f2f5',
+  cream: '#f7ebdf',
+  copper: '#e3b48f',
+  copperDeep: '#c37646',
+  anthracite: '#2a2f38',
+  slate: '#3d444f',
+  night: '#141c38',
+  broom: '#0d6b4c',
+} as const

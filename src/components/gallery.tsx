@@ -5,17 +5,13 @@ import { type PointerEvent, useRef, useState } from 'react'
 import { Trike } from '@/components/trike'
 import type { Mount } from '@/lib/content'
 
-type GalleryProps = {
-  mount: Mount
-  /** Forme par laquelle la photo suivante s'ouvre, reprise du motif de la section. */
-  reveal: 'star' | 'dot'
-}
-
+// La photo suivante s'ouvre par la forme de la casaque.
 const SWIPE = 40
-const OPEN = { star: 'animate-star-open', dot: 'animate-dot-open' } as const
+const OPEN = { star: 'animate-star-open', dot: 'animate-dot-open', diamond: 'animate-diamond-open' } as const
+const CLOSE = { star: 'animate-star-close', dot: 'animate-dot-close', diamond: 'animate-diamond-close' } as const
 
-export const Gallery = ({ mount, reveal }: GalleryProps) => {
-  const slides = mount.trike ? [mount.trike, ...mount.photos] : mount.photos
+export const Gallery = ({ mount }: { mount: Mount }) => {
+  const slides = mount.trike ? [mount.trike.src, ...mount.photos] : mount.photos
   const [{ index, previous }, setView] = useState<{ index: number; previous: number | null }>({ index: 0, previous: null })
   const swipeStart = useRef<number | null>(null)
 
@@ -34,8 +30,8 @@ export const Gallery = ({ mount, reveal }: GalleryProps) => {
   const isTrike = (slide: number) => !!mount.trike && slide === 0
 
   const stateOf = (slide: number) => {
-    if (slide === index) return isTrike(slide) || previous === null ? 'z-0' : `z-20 ${OPEN[reveal]}`
-    if (slide === previous) return isTrike(index) ? 'z-20 animate-star-close' : 'z-10'
+    if (slide === index) return isTrike(slide) || previous === null ? 'z-0' : `z-20 ${OPEN[mount.silk.shape]}`
+    if (slide === previous) return isTrike(index) ? `z-20 ${CLOSE[mount.silk.shape]}` : 'z-10'
     return 'invisible'
   }
 
@@ -49,8 +45,8 @@ export const Gallery = ({ mount, reveal }: GalleryProps) => {
       >
         {slides.map((slide, i) => (
           <div key={slide.src} aria-hidden={i !== index} className={`absolute inset-0 ${stateOf(i)}`}>
-            {isTrike(i) ? (
-              <Trike src={slide} alt={`Triporteur ${mount.name}, vue de profil`} />
+            {i === 0 && mount.trike ? (
+              <Trike trike={mount.trike} silk={mount.silk} alt={`Triporteur ${mount.name}, vue de profil`} />
             ) : (
               <Image
                 src={slide}
