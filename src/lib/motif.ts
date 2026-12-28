@@ -6,7 +6,7 @@
  */
 export type MotifShape = 'diamond' | 'star' | 'dot'
 /** « bridge » : la trame grossit de haut en bas jusqu'à former un aplat, pour passer d'une section à l'autre. */
-export type MotifLayout = 'sides' | 'corners' | 'bridge'
+export type MotifLayout = 'sides' | 'bridge'
 
 export type MotifOptions = {
   shape: MotifShape
@@ -30,7 +30,7 @@ type Cell = {
 }
 
 const STEP = { diamond: Math.PI, star: (Math.PI * 2) / 5, dot: 0 } as const
-const ASPECT = { diamond: 1.38, star: 1, dot: 1 } as const
+const DIAMOND_ASPECT = 1.38
 const STIFFNESS = 46
 const DAMPING = 6.5
 const SWEEP_PERIOD = 7
@@ -38,10 +38,12 @@ const SWEEP_TRAVEL = 2.6
 const CURTAIN_SCALE = 2.1
 const MAX_PIXELS = 6e6
 // Échelle à partir de laquelle la trame ne laisse plus passer le fond.
-const COVER = { diamond: 2.1, star: 4.4, dot: 1.7 } as const
-// Courbe de croissance du pont, réglée pour que les formes se touchent aux trois quarts du passage.
-const GROWTH = { diamond: 2.5, star: 5, dot: 1.9 } as const
-const MIN_WEIGHT = 0.12
+const COVER = { diamond: 2.1, star: 4.4, dot: 1.25 } as const
+// Au-delà, les formes voisines d'un pont sont trop proches pour bouger sans se chevaucher.
+const FREE_SCALE = 0.55
+const DOT_CONTACT = 0.82
+const GUTTER = 10
+const REST_SCALE = 0.84
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const smooth = (value: number) => {
@@ -50,16 +52,15 @@ const smooth = (value: number) => {
 }
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
-const weightAt = (layout: MotifLayout, x: number, y: number, w: number, h: number) => {
-  if (layout === 'sides') return smooth(1 - Math.min(x, w - x) / (w * (w < 768 ? 0.14 : 0.2)))
-  if (layout === 'bridge') return clamp(y / h, 0, 1)
-  return smooth((Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)) - 0.72) / 0.6)
-}
+/** Marge libre de chaque côté du contenu, alignée sur les gabarits de page.tsx (max-w-7xl, px-5 puis lg:px-24). */
+const marginOf = (width: number) => (width < 1024 ? 20 : Math.max(0, (width - 1280) / 2) + 96)
 
-const tracers: Record<MotifShape, (path: Path2D, x: number, y: number, r: number, angle: number) => void> = {
-  diamond: (path, x, y, r, angle) => {
-    const halfWidth = r * Math.cos(angle)
-    const halfHeight = r * ASPECT.diamond
+
+const tracers: Record<MotifShape, (path: Path2D, x: number, y: number, r: number, angle: number, aspect: number) => void> = {
+  diamond: (path, x, y, r, angle, aspect) => {
+    // Valeur absolue : un tracé retourné changerait de sens et percerait les formes voisines.
+    const halfWidth = r * Math.abs(Math.cos(angle))
+    const halfHeight = r * aspect
     path.moveTo(x, y - halfHeight)
     path.lineTo(x + halfWidth, y)
     path.lineTo(x, y + halfHeight)
@@ -93,6 +94,7 @@ export const createMotif = (canvas: HTMLCanvasElement, options: MotifOptions) =>
   let width = 0
   let height = 0
   let radius = 0
+  let aspect = 1
   let frame = 0
   let last = 0
   let clock = 0
@@ -111,25 +113,35 @@ export const createMotif = (canvas: HTMLCanvasElement, options: MotifOptions) =>
     canvas.height = Math.round(height * ratio)
     context?.setTransform(ratio, 0, 0, ratio, 0, 0)
 
-    const columns = Math.max(4, Math.round(width / (bridge ? clamp(width / 18, 40, 110) : clamp(width / 9, 72, 190))))
+    const margin = options.curtain ? width * 0.24 : marginOf(width)
+    const ideal = bridge ? (shape === 'diamond' ? clamp(width / 32, 24, 46) : clamp(width / 24, 26, 64)) : Math.min(clamp(width / 9, 40, 190), margin * 1.9)
+    const columns = Math.max(4, Math.round(width / ideal))
     const pitch = width / columns
     radius = pitch / 2
-    const rowGap = shape === 'diamond' ? pitch * ASPECT.diamond / 2 : pitch * 0.72
+
+    // Nombre pair de rangées, calé sur la hauteur : la trame est symétrique et finit toujours juste.
+    const idealGap = shape === 'diamond' ? radius * DIAMOND_ASPECT : bridge ? radius : pitch * 0.72
+    const rows = Math.max(2, Math.round(height / idealGap / 2) * 2)
+    const rowGap = height / rows
+    aspect = shape === 'diamond' ? rowGap / radius : 1
     const reach = Math.hypot(width, height) / 2
 
     cells = []
-    for (let row = 0; row * rowGap <= height + pitch; row++) {
+    for (let row = 0; row <= rows; row++) {
       for (let column = 0; column <= columns; column++) {
-        const x = column * pitch + (row % 2 ? pitch / 2 : 0)
+        const x = column * pitch + (row % 2 ? radius : 0)
         if (x > width + 1) continue
         const y = row * rowGap
-        // Hors rideau et pont, la trame s'éteint avant les bords haut et bas pour ne couper aucune forme.
-        const fade = bridge || options.curtain ? 1 : smooth((Math.min(y, height - y) - radius) / radius)
-        const weight = weightAt(layout, x, y, width, height - (bridge ? radius : 0)) * fade
-        if (weight < MIN_WEIGHT && !options.curtain && !bridge) continue
+        const fromEdge = Math.min(x, width - x)
+        const weight = bridge ? row / (rows - 1) : smooth(1 - fromEdge / margin)
+        if (!bridge && !options.curtain) {
+          const size = radius * weight * REST_SCALE
+          const cut = Math.min(y, height - y) < radius * aspect
+          if (cut || size < 5 || fromEdge + size > Math.max(margin - GUTTER, 18)) continue
+        }
         const delay = options.curtain
           ? (Math.hypot(x - width / 2, y - height / 2) / reach) * 0.8
-          : (Math.min(x, width - x) / width) * 1.2
+          : (fromEdge / width) * 1.2
         cells.push({ x, y, weight, delay, angle: 0, target: 0, speed: 0, touched: false })
       }
     }
@@ -137,8 +149,12 @@ export const createMotif = (canvas: HTMLCanvasElement, options: MotifOptions) =>
 
   const scaleOf = (cell: Cell) => {
     // Le pont se remplit à mesure qu'il monte dans l'écran ; sa dernière rangée est toujours pleine.
-    if (bridge) return COVER[shape] * clamp(cell.weight * (1.7 - 0.7 * crossing) - 0.7 * (1 - crossing), 0, 1) ** GROWTH[shape]
-    const rest = cell.weight * 0.84
+    if (bridge) {
+      const scale = COVER[shape] * clamp(cell.weight * (1.35 - 0.35 * crossing) - 0.35 * (1 - crossing), 0, 1)
+      // Entre des pois qui se touchent restent des miettes de fond : on les referme d'un coup.
+      return shape === 'dot' && scale > DOT_CONTACT ? scale + (scale - DOT_CONTACT) * 5 : scale
+    }
+    const rest = cell.weight * REST_SCALE
     if (still) return rest
     const breath = options.beat
       ? 1 + 0.22 * Math.sin(clock * 3.4 + cell.x * 0.031) * Math.sin(clock * 1.3 + cell.x * 0.011)
@@ -180,9 +196,9 @@ export const createMotif = (canvas: HTMLCanvasElement, options: MotifOptions) =>
       }
       const scale = scaleOf(cell)
       if (scale < 0.02) continue
-      // Une forme jointive qui se retournerait ouvrirait un trou dans l'aplat.
-      const twist = bridge && scale > 0.8 ? 0 : cell.angle + (shape === 'dot' ? 0 : lean)
-      tracers[shape](path, cell.x, cell.y, radius * scale, twist)
+      const free = bridge ? scale < FREE_SCALE : true
+      const twist = free ? cell.angle + (shape === 'dot' || bridge ? 0 : lean) : 0
+      tracers[shape](path, cell.x, cell.y, radius * scale, twist, aspect)
     }
     context.fillStyle = options.color
     context.fill(path)

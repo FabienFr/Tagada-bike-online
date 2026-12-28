@@ -136,7 +136,7 @@ const Hitches = () => (
 
 const Imagination = () => (
   <section className="relative overflow-hidden bg-blue px-5 pt-28 pb-24 text-center md:pt-40 md:pb-32">
-    <MotifField shape="diamond" layout="corners" color={color.yellow} />
+    <MotifField shape="diamond" layout="sides" color={color.yellow} />
     <div className="relative mx-auto max-w-4xl">
       <h2 className="text-title font-bold">
         Votre imagination est sans limite&nbsp;? <br />Notre créativité aussi&nbsp;!
@@ -159,8 +159,8 @@ const Imagination = () => (
 
 const Adventure = () => (
   <section className="relative overflow-hidden bg-mist pt-16 pb-12 md:pt-24">
-    <MotifField shape="star" layout="corners" color={color.white} />
-    <div className="relative mx-auto max-w-7xl px-5 lg:px-16">
+    <MotifField shape="star" layout="sides" color={color.white} />
+    <div className="relative mx-auto max-w-7xl px-5 lg:px-24">
       <a href="https://juicycreation.fr/" target="_blank" rel="noreferrer" className="mx-auto block w-fit">
         <Image src={juicyLogo} alt="Juicy Creation" sizes="360px" className="h-20 w-auto md:h-24" />
       </a>

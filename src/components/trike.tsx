@@ -62,7 +62,7 @@ export const Trike = ({ trike, silk, alt }: TrikeProps) => {
     <div ref={root} className="relative size-full">
       {silk.emblem && (
         <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full overflow-visible">
-          <g transform="translate(50 52) scale(60)">
+          <g transform="translate(50 50) scale(52)">
             <path data-emblem d={EMBLEMS[silk.shape]} fill={silk.emblem} />
           </g>
         </svg>
